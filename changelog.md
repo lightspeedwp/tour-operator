@@ -19,6 +19,11 @@
 
 ### Fixed
 
+#### Modals
+- **Forms inside Modal Button modals did not load** - `Modals::output_modal_contents()` ran every modal through `wpautop()` and printed it through `wp_kses()`, which encodes the text inside `<script>` tags (`&&` became `&amp;&amp;`). Gravity Forms' inline scripts then failed, so forms with conditional logic stayed hidden and other inline form scripts (such as filling hidden UTM fields) did not run. Template parts registered by `register_modal_content()` for the Modal Button block are now printed as rendered by `do_blocks()`, as WordPress prints any template part. Travel information modals and the connected-list detail modals keep their existing handling - TO-297, Issue [#1438](https://github.com/lightspeedwp/tour-operator/issues/1438)
+- **Hidden forms in a modal never initialised** - `showModal()` only sets the dialog's `open` attribute, and Gravity Forms waits for a `class` or `style` change inside `<body>` before it initialises a form that loaded hidden. `modals.js` now adds an `is-open` class to the dialog when it opens and removes it when it closes - TO-297, Issue [#1438](https://github.com/lightspeedwp/tour-operator/issues/1438)
+- **Modal close icon cropped** - `get_modal_allowed_html()` allowed `viewBox` on SVGs, but kses compares lower-case attribute names, so the close button's SVG lost its `viewBox`. `viewbox` is now allowed too - TO-297, Issue [#1438](https://github.com/lightspeedwp/tour-operator/issues/1438)
+
 #### Structured Data (hAtom)
 - **Tour Operator posts read as incomplete hAtom entries** - WordPress adds the `hentry` class to every post, so each tour, accommodation, destination and extension item in a query loop was reported by the Schema Markup Validator as an hAtom blog entry missing `entry-title`, `updated` and `author`. `hentry` is now removed from Tour Operator post types on the front end; their JSON-LD schema describes them instead. Other post types keep it, and the `lsx_to_remove_hentry` filter can keep it for a Tour Operator post
 
