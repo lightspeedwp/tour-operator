@@ -19,6 +19,9 @@
 
 ### Fixed
 
+#### Breadcrumbs
+- **`Undefined property: lsx\legacy\Frontend::$breadcrumb_props_initialized` warning** - `init_breadcrumb_properties()` read a flag that was never declared on the class, so every page that built Yoast breadcrumbs logged a PHP warning (and a deprecation for the dynamic property on PHP 8.2+). The flag is now declared as `private bool $breadcrumb_props_initialized = false`
+
 #### Structured Data (hAtom)
 - **Tour Operator posts read as incomplete hAtom entries** - WordPress adds the `hentry` class to every post, so each tour, accommodation, destination and extension item in a query loop was reported by the Schema Markup Validator as an hAtom blog entry missing `entry-title`, `updated` and `author`. `hentry` is now removed from Tour Operator post types on the front end; their JSON-LD schema describes them instead. Other post types keep it, and the `lsx_to_remove_hentry` filter can keep it for a Tour Operator post
 
