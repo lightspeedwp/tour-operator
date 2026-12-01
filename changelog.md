@@ -19,6 +19,9 @@
 
 ### Fixed
 
+#### Breadcrumbs
+- **`Undefined property: lsx\legacy\Frontend::$breadcrumb_props_initialized` warning** - `init_breadcrumb_properties()` read a flag that was never declared on the class, so every page that built Yoast breadcrumbs logged a PHP warning (and a deprecation for the dynamic property on PHP 8.2+). The flag is now declared as `private bool $breadcrumb_props_initialized = false`
+
 #### Modals
 - **Forms inside Modal Button modals did not load** - `Modals::output_modal_contents()` ran every modal through `wpautop()` and printed it through `wp_kses()`, which encodes the text inside `<script>` tags (`&&` became `&amp;&amp;`). Gravity Forms' inline scripts then failed, so forms with conditional logic stayed hidden and other inline form scripts (such as filling hidden UTM fields) did not run. Template parts registered by `register_modal_content()` for the Modal Button block are now printed as rendered by `do_blocks()`, as WordPress prints any template part. Travel information modals and the connected-list detail modals keep their existing handling - TO-297, Issue [#1438](https://github.com/lightspeedwp/tour-operator/issues/1438)
 - **Hidden forms in a modal never initialised** - `showModal()` only sets the dialog's `open` attribute, and Gravity Forms waits for a `class` or `style` change inside `<body>` before it initialises a form that loaded hidden. `modals.js` now adds an `is-open` class to the dialog when it opens and removes it when it closes - TO-297, Issue [#1438](https://github.com/lightspeedwp/tour-operator/issues/1438)

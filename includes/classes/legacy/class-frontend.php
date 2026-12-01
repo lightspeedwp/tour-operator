@@ -47,6 +47,13 @@ class Frontend extends Tour_Operator
 	public string $accommodation_url;
 
 	/**
+	 * Whether the breadcrumb text and URL properties have been set.
+	 *
+	 * @var bool
+	 */
+	private bool $breadcrumb_props_initialized = false;
+
+	/**
 	 * Initialize the plugin by setting localization, filters, and
 	 * administration functions.
 	 *
