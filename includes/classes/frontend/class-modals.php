@@ -46,6 +46,18 @@ class Modals {
 	public $modal_contents = [];
 
 	/**
+	 * Keys in $modal_contents that hold a rendered template part
+	 * (registered by register_modal_content() for the Modal Button block).
+	 *
+	 * These are printed as rendered, without wpautop() or wp_kses(), so
+	 * scripts inside them (for example Gravity Forms) keep working.
+	 *
+	 * @since 2.3.0
+	 * @var array<string, bool>
+	 */
+	protected $template_part_modals = [];
+
+	/**
 	 * Tour Operator Admin constructor.
 	 */
 	public function __construct() {
@@ -289,6 +301,16 @@ class Modals {
 		wp_enqueue_script( 'lsx-to-modals' );
 
 		foreach ( $this->modal_contents as $key => $content ) {
+			if ( isset( $this->template_part_modals[ $key ] ) ) {
+				// A template part already rendered by do_blocks(): print it as
+				// rendered, as core prints any template part. wpautop() would wrap
+				// its inline scripts in paragraphs, and wp_kses() encodes script
+				// text (&& becomes &amp;&amp;), which breaks forms inside the modal.
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Rendered block markup; the modal ID is escaped in generate_modal_html().
+				echo $this->generate_modal_html( $key, $content, true );
+				continue;
+			}
+
 			$modal_html = $this->generate_modal_html( $key, wpautop( $content ), true );
 			$this->output_modal( $modal_html );
 		}
@@ -466,8 +488,9 @@ class Modals {
 
 		if ( ! isset( $this->modal_contents[ $modal_id ] ) ) {
 			// Get the template part content
-			$template_content                  = '<!-- wp:template-part {"slug":"' . $template_slug . '","area":"modals"} /-->';
-			$this->modal_contents[ $modal_id ] = do_blocks( $template_content );
+			$template_content                        = '<!-- wp:template-part {"slug":"' . $template_slug . '","area":"modals"} /-->';
+			$this->modal_contents[ $modal_id ]       = do_blocks( $template_content );
+			$this->template_part_modals[ $modal_id ] = true;
 		}
 	}
 
@@ -550,9 +573,12 @@ class Modals {
 			'id'    => true,
 			'class' => true,
 		);
+		// kses compares lower-case attribute names, so "viewbox" is the key
+		// that keeps the SVG's viewBox; "viewBox" is kept for compatibility.
 		$allowed_html['svg']    = array(
 			'width'   => true,
 			'height'  => true,
+			'viewbox' => true,
 			'viewBox' => true,
 			'fill'    => true,
 			'xmlns'   => true,
