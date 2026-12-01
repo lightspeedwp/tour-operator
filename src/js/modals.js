@@ -1,16 +1,25 @@
+// Opens a modal. The is-open class matters beyond styling: showModal() only
+// sets the `open` attribute, and scripts that wait for hidden content to
+// become visible (for example Gravity Forms, which initialises a hidden form
+// when a class or style attribute changes) need a class change to notice.
+const openModal = (popup) => {
+    document.querySelector('html').classList.add('has-modal-open');
+    popup.showModal();
+    popup.classList.add('is-open');
+    // Focus the modal container instead of the close button
+    popup.focus();
+};
+
 const mouseEvent = (e) => {
     const shouldShowExitIntent =
         !e.toElement && !e.relatedTarget && e.clientY < 10;
 
     if (shouldShowExitIntent) {
         document.removeEventListener('mouseout', mouseEvent);
-        document.querySelector('html').classList.add('has-modal-open');
         const exitModal = document.querySelector(
             '.wp-block-hm-popup[data-trigger="exit"]'
         );
-        exitModal.showModal();
-        // Focus the modal container instead of the close button
-        exitModal.focus();
+        openModal(exitModal);
         window.localStorage.setItem('exitIntentShown', Date.now());
     }
 };
@@ -32,6 +41,7 @@ const toModalBootstrap = () => {
         // On close remove HTML class.
         popup.addEventListener('close', () => {
             document.querySelector('html').classList.remove('has-modal-open');
+            popup.classList.remove('is-open');
         });
 
         // On backdrop click, close modal.
@@ -83,10 +93,7 @@ document.addEventListener('click', (event) => {
     }
 
     event.preventDefault();
-    document.querySelector('html').classList.add('has-modal-open');
-    popup.showModal();
-    // Focus the modal container instead of the close button
-    popup.focus();
+    openModal(popup);
 });
 
 // Delegated: handles close buttons/links, including clones.
