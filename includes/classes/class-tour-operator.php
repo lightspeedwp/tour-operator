@@ -21,6 +21,7 @@ use lsx\blocks\Query_Loop;
 use lsx\blocks\Registration;
 use lsx\blocks\Template_Parts;
 use lsx\blocks\Templates;
+use lsx\blocks\Term_Meta;
 use lsx\integrations\facetwp\Post_Connections;
 
 /**
@@ -207,6 +208,7 @@ class Tour_Operator
 		$this->classes['setup']           = new Setup();
 		$this->classes['meta_rest_api']   = new Meta_Rest_API();
 		$this->classes['bindings']        = new Bindings();
+		$this->classes['term_meta']       = new Term_Meta();
 		$this->classes['registration']    = new Registration();
 		$this->classes['patterns']        = new Patterns();
 		$this->classes['templates']       = new Templates();
