@@ -128,7 +128,7 @@ function lsx_to_sentry_known_extensions() {
 		'to-specials'   => 'LSX_TO_SPECIALS',
 		'to-search'     => 'LSX_TO_SEARCH',
 		'wetu-importer' => 'LSX_WETU_IMPORTER',
-		'to-currencies' => 'LSX_CURRENCIES',
+		'to-currencies' => 'TO_CURRENCY',
 	);
 }
 

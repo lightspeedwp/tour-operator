@@ -174,7 +174,7 @@ Tour Operator registers these extensions itself when their constants are defined
 | `to-specials` | `lightspeedwp/to-specials` | `LSX_TO_SPECIALS_*` |
 | `to-search` | `lightspeedwp/to-search` | `LSX_TO_SEARCH_*` |
 | `wetu-importer` | `lightspeedwp/wetu-importer` | `LSX_WETU_IMPORTER_*` |
-| `to-currencies` | `lightspeedwp/to-currencies` (folder `lsx-currencies` on some sites) | `LSX_CURRENCIES_*` |
+| `to-currencies` | `lightspeedwp/to-currencies` | `TO_CURRENCY_*` |
 
 For each registered extension:
 
