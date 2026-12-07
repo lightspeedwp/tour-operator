@@ -51,10 +51,10 @@ Each PR targets the branch above it; merge from the top.
 
 - [x] T009 [US1] Register `lsx/term-meta` in `Term_Meta::register_source()` with label, `get_value_callback` and `uses_context => [ 'termId', 'taxonomy' ]`, guarded by `function_exists( 'register_block_bindings_source' )` in `includes/classes/blocks/class-term-meta.php`
 - [x] T010 [US1] Implement `Term_Meta::get_value( $source_args, $block_instance, $attribute_name )`: text through `wp_kses_post()`; for `core/image` return `id` / `url` (with `args.size`, default `full`) / `alt`; invalid or non-image attachment returns `null`; apply `lsx_to_term_meta_binding_value` (data-model.md `TermMetaField.value`; contracts/term-meta-binding.md "Source")
-- [ ] T011 [P] [US1] Create `src/blocks/term-tagline/block.json` (`lsx-tour-operator/term-tagline`, category `lsx-tour-operator`, `editorScript: file:index.js`, UK English description)
-- [ ] T012 [P] [US1] Create `src/blocks/term-tagline/index.js`: `registerBlockVariation( 'core/paragraph', … )` with the markup from contracts/term-meta-binding.md "Term Tagline", `isActive` by `className`, no post type gate
-- [ ] T013 [P] [US1] Create `src/blocks/term-featured-image/block.json` (`lsx-tour-operator/term-featured-image`)
-- [ ] T014 [P] [US1] Create `src/blocks/term-featured-image/index.js`: `registerBlockVariation( 'core/image', … )` binding `id`, `url`, `alt` to key `thumbnail`, class `lsx-term-thumbnail-wrapper`, `sizeSlug: large`
+- [x] T011 [P] [US1] Create `src/blocks/term-tagline/block.json` (`lsx-tour-operator/term-tagline`, category `lsx-tour-operator`, `editorScript: file:index.js`, UK English description)
+- [x] T012 [P] [US1] Create `src/blocks/term-tagline/index.js`: `registerBlockVariation( 'core/paragraph', … )` with the markup from contracts/term-meta-binding.md "Term Tagline", `isActive` by `className`, no post type gate
+- [x] T013 [P] [US1] Create `src/blocks/term-featured-image/block.json` (`lsx-tour-operator/term-featured-image`)
+- [x] T014 [P] [US1] Create `src/blocks/term-featured-image/index.js`: `registerBlockVariation( 'core/image', … )` binding `id`, `url`, `alt` to key `thumbnail`, class `lsx-term-thumbnail-wrapper`, `sizeSlug: large`
 - [x] T015 [US1] Tests in `tests/php/TermMetaBindingTest.php`: on a term archive (queried term, no block context), `get_value()` returns the term tagline for a paragraph and the attachment ID, URL and alt for an image. Full block rendering needs WordPress, so it is checked by quickstart step 2
 
 **Checkpoint**: MVP: archive pages show term tagline and featured image.
@@ -100,8 +100,8 @@ Each PR targets the branch above it; merge from the top.
 
 **Independent test**: spec US5 scenarios.
 
-- [ ] T022 [US5] In `src/js/blocks/general.js`, register the editor source with `wp.blocks.registerBlockBindingsSource( { name: 'lsx/term-meta', label, usesContext: [ 'termId', 'taxonomy' ], getValues } )` returning "Term {key}" placeholders; skip when the function is missing
-- [ ] T023 [P] [US5] Jest test in `tests/js/term-meta-source.test.js` that the source registers when available and is skipped when not
+- [x] T022 [US5] In `src/js/term-meta-source.js` (imported by both variations), register the editor source with `wp.blocks.registerBlockBindingsSource( { name: 'lsx/term-meta', label, usesContext: [ 'termId', 'taxonomy' ], getValues } )` returning "Term {key}" placeholders; skip when the function is missing
+- [x] T023 [P] [US5] Jest test in `tests/js/term-meta-source.test.js` that the source registers when available and is skipped when not
 
 ---
 
