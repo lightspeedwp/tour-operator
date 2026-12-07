@@ -133,6 +133,11 @@ class Query_Loop {
 			return $block_content;
 		}
 
+		// Term wrappers (lsx-term-{key}-wrapper) read term meta, so Term_Meta decides whether they show.
+		if ( false !== strpos( $parsed_block['attrs']['className'], 'lsx-term-' ) ) {
+			return $block_content;
+		}
+
 		$pattern = '/(lsx|facts)-(.*?)-wrapper/';
 		preg_match( $pattern, $parsed_block['attrs']['className'], $matches );
 

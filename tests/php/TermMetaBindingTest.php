@@ -158,6 +158,7 @@ if ( ! function_exists( 'get_term_meta' ) ) {
 }
 
 require_once dirname( __DIR__, 2 ) . '/includes/classes/blocks/class-term-meta.php';
+require_once dirname( __DIR__, 2 ) . '/includes/classes/blocks/class-query-loop.php';
 
 /**
  * Term_Meta with its WordPress lookups replaced by fixtures.
@@ -552,5 +553,164 @@ class TermMetaBindingTest extends TestCase {
 		$this->assertSame( array( 'termId', 'taxonomy' ), $args['uses_context'] );
 
 		$this->assertSame( array(), $this->source->add_term_context( array(), 'core/button' ) );
+	}
+	/**
+	 * Builds the parsed block render_block passes.
+	 *
+	 * @param string $name       Block name.
+	 * @param string $class_name Class names.
+	 * @return array
+	 */
+	private function parsed( $name, $class_name ) {
+		return array(
+			'blockName' => $name,
+			'attrs'     => array( 'className' => $class_name ),
+		);
+	}
+
+	/**
+	 * Wrapper keys come from every lsx-term-{key}-wrapper class, hyphens kept.
+	 */
+	public function test_wrapper_keys_from_class_names() {
+		$this->assertSame( array( 'tagline' ), $this->source->get_wrapper_keys( 'lsx-term-tagline-wrapper' ) );
+		$this->assertSame( array( 'page-image' ), $this->source->get_wrapper_keys( 'is-style-x lsx-term-page-image-wrapper alignwide' ) );
+		$this->assertSame( array( 'page_image', 'subheading' ), $this->source->get_wrapper_keys( 'lsx-term-page_image-wrapper lsx-term-subheading-wrapper' ) );
+		$this->assertSame( array(), $this->source->get_wrapper_keys( 'lsx-tagline-wrapper' ) );
+		$this->assertSame( array(), $this->source->get_wrapper_keys( 'my-lsx-term-tagline-wrapper-x' ) );
+		$this->assertSame( array(), $this->source->get_wrapper_keys( null ) );
+	}
+
+	/**
+	 * A wrapper with a value renders unchanged.
+	 */
+	public function test_wrapper_with_value_renders() {
+		$html = $this->source->maybe_hide_term_wrapper(
+			'<p class="lsx-term-tagline-wrapper">Beach</p>',
+			$this->parsed( 'core/paragraph', 'lsx-term-tagline-wrapper' ),
+			$this->block( 'core/paragraph', array( 'termId' => 11 ) )
+		);
+
+		$this->assertSame( '<p class="lsx-term-tagline-wrapper">Beach</p>', $html );
+	}
+
+	/**
+	 * An empty image field hides only the image wrapper.
+	 */
+	public function test_empty_thumbnail_hides_only_its_wrapper() {
+		$context = array( 'termId' => 11 );
+
+		$image = $this->source->maybe_hide_term_wrapper(
+			'<figure class="lsx-term-thumbnail-wrapper"></figure>',
+			$this->parsed( 'core/image', 'lsx-term-thumbnail-wrapper' ),
+			$this->block( 'core/image', $context )
+		);
+		$tagline = $this->source->maybe_hide_term_wrapper(
+			'<p>Beach</p>',
+			$this->parsed( 'core/paragraph', 'lsx-term-tagline-wrapper' ),
+			$this->block( 'core/paragraph', $context )
+		);
+
+		$this->assertSame( '', $image );
+		$this->assertSame( '<p>Beach</p>', $tagline );
+	}
+
+	/**
+	 * An empty text field hides its wrapper; a group hides with its children.
+	 */
+	public function test_empty_text_hides_group_wrapper() {
+		$html = $this->source->maybe_hide_term_wrapper(
+			'<div class="wp-block-group"><h2></h2></div>',
+			$this->parsed( 'core/group', 'lsx-term-subheading-wrapper' ),
+			$this->block( 'core/group', array( 'termId' => 22 ) )
+		);
+
+		$this->assertSame( '', $html );
+	}
+
+	/**
+	 * An image wrapper needs a real image; a deleted attachment hides it.
+	 */
+	public function test_image_wrapper_needs_valid_attachment() {
+		$this->source->meta[22]['thumbnail'] = array( '999' );
+
+		$html = $this->source->maybe_hide_term_wrapper(
+			'<figure></figure>',
+			$this->parsed( 'core/image', 'lsx-term-thumbnail-wrapper' ),
+			$this->block( 'core/image', array( 'termId' => 22 ) )
+		);
+
+		$this->assertSame( '', $html );
+	}
+
+	/**
+	 * Every key in a multi-key wrapper needs a value.
+	 */
+	public function test_all_keys_need_values() {
+		$html = $this->source->maybe_hide_term_wrapper(
+			'<div></div>',
+			$this->parsed( 'core/group', 'lsx-term-tagline-wrapper lsx-term-subheading-wrapper' ),
+			$this->block( 'core/group', array( 'termId' => 22 ) )
+		);
+
+		$this->assertSame( '', $html );
+	}
+
+	/**
+	 * With no term to read, the wrapper hides.
+	 */
+	public function test_wrapper_hides_without_a_term() {
+		$html = $this->source->maybe_hide_term_wrapper(
+			'<p>Beach</p>',
+			$this->parsed( 'core/paragraph', 'lsx-term-tagline-wrapper' ),
+			$this->block( 'core/paragraph' )
+		);
+
+		$this->assertSame( '', $html );
+	}
+
+	/**
+	 * On a term archive, the queried term decides.
+	 */
+	public function test_wrapper_uses_queried_term() {
+		$this->source->queried = array(
+			'term_id'  => 22,
+			'taxonomy' => 'who',
+		);
+
+		$html = $this->source->maybe_hide_term_wrapper(
+			'<figure></figure>',
+			$this->parsed( 'core/image', 'lsx-term-page-image-wrapper' ),
+			null
+		);
+
+		$this->assertSame( '<figure></figure>', $html );
+	}
+
+	/**
+	 * Other blocks and classes are left alone.
+	 */
+	public function test_unrelated_blocks_untouched() {
+		$this->assertSame( 'x', $this->source->maybe_hide_term_wrapper( 'x', $this->parsed( 'core/button', 'lsx-term-tagline-wrapper' ), null ) );
+		$this->assertSame( 'x', $this->source->maybe_hide_term_wrapper( 'x', $this->parsed( 'core/paragraph', 'lsx-tagline-wrapper' ), null ) );
+		$this->assertSame( 'x', $this->source->maybe_hide_term_wrapper( 'x', array( 'blockName' => null ), null ) );
+	}
+
+	/**
+	 * The post wrapper rule leaves term wrappers to Term_Meta.
+	 *
+	 * Without the guard, lsx-term-tagline-wrapper matches the post rule's
+	 * pattern, is read as post meta `term_tagline`, and is removed.
+	 */
+	public function test_post_wrapper_rule_ignores_term_wrappers() {
+		$query_loop = new \lsx\blocks\Query_Loop();
+
+		foreach ( array( 'core/paragraph', 'core/group' ) as $name ) {
+			$html = $query_loop->maybe_hide_varitaion(
+				'<p>Beach</p>',
+				$this->parsed( $name, 'lsx-term-tagline-wrapper' ),
+				null
+			);
+			$this->assertSame( '<p>Beach</p>', $html );
+		}
 	}
 }
