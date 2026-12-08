@@ -77,9 +77,9 @@ Each PR targets the branch above it; merge from the top.
 
 **Independent test**: quickstart step 4.
 
-- [ ] T017 [US3] Add an early return to `Query_Loop::maybe_hide_varitaion()` in `includes/classes/blocks/class-query-loop.php` when `className` contains `lsx-term-` (research D6)
-- [ ] T018 [US3] Implement `Term_Meta::maybe_hide_term_wrapper( $content, $parsed_block, $block_obj )` in `includes/classes/blocks/class-term-meta.php`: match `lsx-term-([a-z0-9_-]+)-wrapper` on the four blocks, resolve the term from `$block_obj->context`, return `''` when `get_raw()` is empty or no term resolves; images valid only if `wp_attachment_is_image()` (data-model.md `TermWrapper.className`, `TermWrapper.state`)
-- [ ] T019 [US3] Tests in `tests/php/TermMetaBindingTest.php`: empty `thumbnail` hides only the image; empty `tagline` hides only the paragraph; placeholder setting on still hides; a `core/group` wrapper hides with its children; a term with a tagline keeps `lsx-term-tagline-wrapper` (guards T017)
+- [x] T017 [US3] Add an early return to `Query_Loop::maybe_hide_varitaion()` in `includes/classes/blocks/class-query-loop.php` when `className` contains `lsx-term-` (research D6)
+- [x] T018 [US3] Implement `Term_Meta::maybe_hide_term_wrapper( $content, $parsed_block, $block_obj )` in `includes/classes/blocks/class-term-meta.php`: match `lsx-term-([a-z0-9_-]+)-wrapper` on the four blocks, resolve the term from `$block_obj->context`, return `''` when `get_raw()` is empty or no term resolves; images valid only if `wp_attachment_is_image()` (data-model.md `TermWrapper.className`, `TermWrapper.state`)
+- [x] T019 [US3] Tests in `tests/php/TermMetaBindingTest.php`: empty `thumbnail` hides only the image; empty `tagline` hides only the paragraph; placeholder setting on still hides; a `core/group` wrapper hides with its children; a term with a tagline keeps `lsx-term-tagline-wrapper` (guards T017)
 
 ---
 

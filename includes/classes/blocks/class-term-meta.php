@@ -60,6 +60,7 @@ class Term_Meta {
 	public function __construct() {
 		add_action( 'init', array( $this, 'register_source' ) );
 		add_filter( 'register_block_type_args', array( $this, 'add_term_context' ), 10, 2 );
+		add_filter( 'render_block', array( $this, 'maybe_hide_term_wrapper' ), 10, 3 );
 	}
 
 	/**
@@ -146,6 +147,70 @@ class Term_Meta {
 		 * @param string $attribute_name Bound block attribute.
 		 */
 		return apply_filters( 'lsx_to_term_meta_binding_value', $value, $key, $term['term_id'], $term['taxonomy'], $attribute_name );
+	}
+
+	/**
+	 * Hides a term wrapper whose term meta is empty.
+	 *
+	 * Any group, paragraph, heading or image with the class
+	 * `lsx-term-{key}-wrapper` renders only when the resolved term has a value
+	 * for `{key}`, so blocks can be written by hand without a variation. With
+	 * several such classes, every key needs a value. An image block also needs
+	 * a valid image attachment. Nothing renders when no term resolves.
+	 *
+	 * @param string         $block_content Rendered block.
+	 * @param array          $parsed_block  Parsed block.
+	 * @param \WP_Block|null $block_obj     Block instance.
+	 * @return string
+	 */
+	public function maybe_hide_term_wrapper( $block_content, $parsed_block, $block_obj = null ) {
+		if ( ! isset( $parsed_block['blockName'] ) || ! in_array( $parsed_block['blockName'], self::WRAPPER_BLOCKS, true ) ) {
+			return $block_content;
+		}
+
+		$keys = $this->get_wrapper_keys( isset( $parsed_block['attrs']['className'] ) ? $parsed_block['attrs']['className'] : '' );
+		if ( empty( $keys ) ) {
+			return $block_content;
+		}
+
+		$term = $this->resolve_term( $this->get_block_context( $block_obj ) );
+		if ( null === $term ) {
+			return '';
+		}
+
+		foreach ( $keys as $key ) {
+			$raw = $this->get_raw( $term['term_id'], $key );
+
+			if ( 'core/image' === $parsed_block['blockName'] ) {
+				$has_value = 0 !== $this->get_attachment_id( $term['term_id'], $key, $raw );
+			} else {
+				$has_value = null !== $raw;
+			}
+
+			if ( ! $has_value ) {
+				return '';
+			}
+		}
+
+		return $block_content;
+	}
+
+	/**
+	 * Returns the meta keys named by `lsx-term-{key}-wrapper` classes.
+	 *
+	 * @param mixed $class_name Block class names.
+	 * @return string[]
+	 */
+	public function get_wrapper_keys( $class_name ) {
+		if ( ! is_string( $class_name ) || false === strpos( $class_name, 'lsx-term-' ) ) {
+			return array();
+		}
+
+		if ( ! preg_match_all( '/(?:^|\s)lsx-term-([a-z0-9_-]+?)-wrapper(?=\s|$)/', $class_name, $matches ) ) {
+			return array();
+		}
+
+		return array_values( array_unique( $matches[1] ) );
 	}
 
 	/**
