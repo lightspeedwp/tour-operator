@@ -14,3 +14,5 @@ Everything you need to work on the plugin: coding standards, block authoring, te
 Start with: `/docs/coding-standards/overview.md`
 
 Error monitoring on your local site: [`sentry.md`](sentry.md)
+
+Showing term meta in blocks (`lsx/term-meta`): [`term-meta-bindings.md`](term-meta-bindings.md)

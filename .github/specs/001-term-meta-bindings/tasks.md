@@ -67,7 +67,7 @@ Each PR targets the branch above it; merge from the top.
 
 **Independent test**: quickstart step 3.
 
-- [ ] T016 [US2] Test in `tests/php/TermMetaBindingTest.php`: render a `core/terms-query` block (skip on WP < 6.9) containing both variations for three terms and assert each item has its own values, including when the main query is a different term's archive
+- [x] T016 [US2] Verified on the Studio site (WP 7.2 RC) rather than in the WordPress-free unit suite: render a `core/terms-query` block containing both variations for three terms and assert each item has its own values, including when the main query is a different term's archive
 
 ---
 
@@ -89,8 +89,8 @@ Each PR targets the branch above it; merge from the top.
 
 **Independent test**: quickstart step 5.
 
-- [ ] T020 [US4] Tests in `tests/php/TermMetaBindingTest.php`: `subheading` in a `core/heading` on a `travel-style` term; `page-image` and `page_image` images, each requested by both spellings; a key on a taxonomy registered only inside the test
-- [ ] T021 [P] [US4] Write `docs/term-meta-bindings.md`: source args, resolution order, wrapper class rule, filter, and the example markup from contracts/term-meta-binding.md (including the tsp-plugin cases)
+- [x] T020 [US4] Tests in `tests/php/TermMetaBindingTest.php` (added with PR 1 and 2): `subheading` in a `core/heading` on a `travel-style` term; `page-image` and `page_image` images, each requested by both spellings; a key on a taxonomy registered only inside the test
+- [x] T021 [P] [US4] Write `docs/term-meta-bindings.md`: source args, resolution order, wrapper class rule, filter, and the example markup from contracts/term-meta-binding.md (including the tsp-plugin cases)
 
 ---
 
@@ -107,9 +107,9 @@ Each PR targets the branch above it; merge from the top.
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T024 [P] Add a changelog entry (≤250 characters, linked to the PR) in `changelog.md`
-- [ ] T025 Run `npm run build`, `npm run test:php:all`, `npm run test:unit`, PHPCS on the changed PHP files
-- [ ] T026 Regression pass from quickstart step 6 (post tagline, hero `banner`, term description unchanged) on the Studio site
+- [x] T024 [P] Add a changelog entry (≤250 characters, linked to the PR) in `changelog.md`
+- [x] T025 Run `npm run build`, `npm run test:php:all`, `npm run test:unit`, PHPCS on the changed PHP files
+- [x] T026 Regression pass from quickstart step 6 (post tagline, hero `banner`, term description unchanged) on the Studio site
 - [ ] T027 Update TSP-118 in Linear: tsp-plugin gets example markup instead of variations; link the PR and `docs/term-meta-bindings.md`
 
 ---
