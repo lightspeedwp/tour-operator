@@ -37,7 +37,7 @@ What the source returns:
 | `core/image` | `url` | The attachment URL at `size` |
 | `core/image` | `alt` | The attachment's alt text |
 
-Image fields must hold an attachment ID. If a field holds a URL, the source looks for the ID under `{key}_id`, which is how CMB2 file fields save it. Anything that isn't a real image attachment counts as empty.
+Image fields must hold an attachment ID. If a field holds a URL, the source looks for the ID under `{key}_id`, which is how CMB2 file fields save it. Both spellings are tried, so `page_image` finds `page-image_id`. Anything that isn't a real image attachment counts as empty.
 
 Values are read straight from the term meta cache. That skips Tour Operator's placeholder images, so an empty `thumbnail` really is empty.
 
