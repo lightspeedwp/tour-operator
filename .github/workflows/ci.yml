@@ -39,6 +39,9 @@ jobs:
       - name: Check version sources agree
         run: npm run lint:version
 
+      - name: Jest unit tests
+        run: npm run test:unit
+
       # --- PHP ---
       - uses: shivammathur/setup-php@v2
         with:
