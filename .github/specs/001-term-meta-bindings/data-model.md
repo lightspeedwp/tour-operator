@@ -8,7 +8,7 @@
 |---|---|---|
 | `key` | string | Any meta key. Lookup order: as given, then `-`↔`_` swapped (research D3). Never otherwise rewritten. |
 | `value` (text) | string | Empty string, `null` or whitespace only = empty. Output through `wp_kses_post()`. |
-| `value` (image) | int (attachment ID) | Empty unless `absint( value ) > 0` and `wp_attachment_is_image()` is true. A URL string = empty. |
+| `value` (image) | int (attachment ID) | Empty unless `absint( value ) > 0` and `wp_attachment_is_image()` is true. A URL string falls back to the ID under `{key}_id` (either key spelling); with no valid ID it is empty. |
 
 Fields known today:
 

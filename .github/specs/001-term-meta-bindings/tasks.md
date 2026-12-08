@@ -37,7 +37,7 @@ Each PR targets the branch above it; merge from the top.
 - [x] T005 Implement `Term_Meta::resolve_term( $block_instance )` in `includes/classes/blocks/class-term-meta.php`: context `termId`/`taxonomy` first, then queried `WP_Term`, else `null` (data-model.md `ResolvedTerm.term_id`, `ResolvedTerm.taxonomy`)
 - [x] T006 Implement `Term_Meta::get_raw( $term_id, $key )` in `includes/classes/blocks/class-term-meta.php`: read the `term_meta` object cache (prime with `update_meta_cache( 'term', [ $term_id ] )`), key as given then `-`↔`_` swap, never run `get_term_metadata` filters (data-model.md `TermMetaField.key`; research D3, D4)
 - [x] T007 Implement `Term_Meta::add_term_context( $args, $name )` on `register_block_type_args`: append `termId`, `taxonomy` to `uses_context` for `core/group`, `core/paragraph`, `core/heading`, `core/image` (research D6)
-- [x] T008 [P] Unit tests in `tests/php/TermMetaBindingTest.php` for `resolve_term()` (context wins over queried term; queried term on archive; none on a post) and `get_raw()` (both key spellings; placeholder filter active still returns empty)
+- [x] T008 [P] Unit tests in `tests/php/TermMetaBindingTest.php` for `resolve_term()` (context wins over queried term; queried term on archive; none on a post) and `get_raw()` (both key spellings; through the real `wp_cache_get()` / `update_meta_cache()` path with the placeholder filter active, still returns empty)
 
 **Checkpoint**: term resolution and raw reads are tested.
 
@@ -55,7 +55,7 @@ Each PR targets the branch above it; merge from the top.
 - [ ] T012 [P] [US1] Create `src/blocks/term-tagline/index.js`: `registerBlockVariation( 'core/paragraph', … )` with the markup from contracts/term-meta-binding.md "Term Tagline", `isActive` by `className`, no post type gate
 - [ ] T013 [P] [US1] Create `src/blocks/term-featured-image/block.json` (`lsx-tour-operator/term-featured-image`)
 - [ ] T014 [P] [US1] Create `src/blocks/term-featured-image/index.js`: `registerBlockVariation( 'core/image', … )` binding `id`, `url`, `alt` to key `thumbnail`, class `lsx-term-thumbnail-wrapper`, `sizeSlug: large`
-- [x] T015 [US1] Tests in `tests/php/TermMetaBindingTest.php`: on a term archive, a bound paragraph renders the term tagline and a bound image renders the attachment URL and alt
+- [x] T015 [US1] Tests in `tests/php/TermMetaBindingTest.php`: on a term archive (queried term, no block context), `get_value()` returns the term tagline for a paragraph and the attachment ID, URL and alt for an image. Full block rendering needs WordPress, so it is checked by quickstart step 2
 
 **Checkpoint**: MVP: archive pages show term tagline and featured image.
 

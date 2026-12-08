@@ -291,7 +291,9 @@ class Term_Meta {
 	 * Finds the image attachment ID behind a meta value.
 	 *
 	 * Image fields store an attachment ID. A CMB2 file field can instead hold a
-	 * URL with the ID under `{key}_id`, so that is checked as a fallback.
+	 * URL with the ID under `{key}_id`, so that is checked as a fallback. CMB2
+	 * appends `_id` to the field ID as stored, so each spelling of the key is
+	 * tried: `page_image` finds `page-image_id`.
 	 *
 	 * @param int    $term_id Term ID.
 	 * @param string $key     Meta key.
@@ -300,7 +302,13 @@ class Term_Meta {
 	 */
 	public function get_attachment_id( $term_id, $key, $raw ) {
 		if ( null !== $raw && ! is_numeric( $raw ) ) {
-			$raw = $this->get_raw( $term_id, $key . '_id' );
+			$raw = null;
+			foreach ( $this->get_key_variants( $key ) as $variant ) {
+				$raw = $this->get_raw( $term_id, $variant . '_id' );
+				if ( null !== $raw ) {
+					break;
+				}
+			}
 		}
 
 		if ( null === $raw || ! is_numeric( $raw ) ) {

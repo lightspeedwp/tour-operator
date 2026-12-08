@@ -96,7 +96,7 @@ In the Site Editor, the bound blocks show a readable label (for example "Term ta
 - A term archive with no Terms Query: the binding falls back to the queried term.
 - A page that is neither a term archive nor inside a Term Template: the binding returns no value and the wrapper hides.
 - Meta stored under the hyphen or underscore form (`page-image` vs `page_image`): both resolve from either spelling of the key.
-- Image meta that is a URL rather than an attachment ID, or an ID whose attachment was deleted: treated as empty.
+- Image meta that is a URL rather than an attachment ID: uses the attachment ID that CMB2 stores under `{key}_id` (either spelling of the key), and is empty when there is none. An ID whose attachment was deleted, or is not an image, is empty.
 - The legacy placeholder filter returns `lsx-placeholder` or a placeholder ID for `thumbnail` and `banner`: must not count as a value.
 - The existing `maybe_hide_varitaion()` matches `lsx-(.*?)-wrapper`, so `lsx-term-tagline-wrapper` would be read as post meta `term_tagline` and wrongly hidden: term wrappers must be excluded from it.
 - WordPress 6.7–6.8 has no Terms Query block: archive-page use still works.

@@ -106,6 +106,57 @@ if ( ! function_exists( '__' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_cache_get' ) ) {
+	/**
+	 * Stub of WordPress's wp_cache_get(), backed by a global array.
+	 *
+	 * @param int|string $key   Cache key.
+	 * @param string     $group Cache group.
+	 * @return mixed False on a miss.
+	 */
+	function wp_cache_get( $key, $group = '' ) {
+		return $GLOBALS['to_test_object_cache'][ $group ][ $key ] ?? false;
+	}
+}
+
+if ( ! function_exists( 'update_meta_cache' ) ) {
+	/**
+	 * Stub of WordPress's update_meta_cache(): copies the "database" rows
+	 * into the object cache, as core does.
+	 *
+	 * @param string $meta_type Meta type.
+	 * @param int[]  $ids       Object IDs.
+	 * @return array Rows by object ID.
+	 */
+	function update_meta_cache( $meta_type, $ids ) {
+		$rows = array();
+		foreach ( $ids as $id ) {
+			$rows[ $id ] = $GLOBALS['to_test_meta_rows'][ $meta_type ][ $id ] ?? array();
+			$GLOBALS['to_test_object_cache'][ $meta_type . '_meta' ][ $id ] = $rows[ $id ];
+		}
+		return $rows;
+	}
+}
+
+if ( ! function_exists( 'get_term_meta' ) ) {
+	/**
+	 * Stub of get_term_meta() with Tour Operator's placeholder filter active:
+	 * thumbnail and banner always report a placeholder. get_raw() must not
+	 * read through it.
+	 *
+	 * @param int    $term_id Term ID.
+	 * @param string $key     Meta key.
+	 * @param bool   $single  Single value.
+	 * @return mixed
+	 */
+	function get_term_meta( $term_id, $key = '', $single = false ) {
+		if ( in_array( $key, array( 'thumbnail', 'banner' ), true ) ) {
+			return $single ? 'lsx-placeholder' : array( 'lsx-placeholder' );
+		}
+		return $GLOBALS['to_test_meta_rows']['term'][ $term_id ][ $key ][0] ?? '';
+	}
+}
+
 require_once dirname( __DIR__, 2 ) . '/includes/classes/blocks/class-term-meta.php';
 
 /**
@@ -276,6 +327,26 @@ class TermMetaBindingTest extends TestCase {
 	}
 
 	/**
+	 * On a term archive, bound blocks with no term context get the archive
+	 * term's tagline and featured image.
+	 */
+	public function test_archive_values_without_context() {
+		$this->source->queried = array(
+			'term_id'  => 22,
+			'taxonomy' => 'who',
+		);
+
+		$paragraph = $this->block( 'core/paragraph' );
+		$image     = $this->block( 'core/image' );
+		$args      = array( 'key' => 'thumbnail' );
+
+		$this->assertSame( 'Families', $this->source->get_value( array( 'key' => 'tagline' ), $paragraph, 'content' ) );
+		$this->assertSame( 502, $this->source->get_value( $args, $image, 'id' ) );
+		$this->assertSame( 'https://example.test/502-full.jpg', $this->source->get_value( $args, $image, 'url' ) );
+		$this->assertSame( 'Family on a game drive', $this->source->get_value( $args, $image, 'alt' ) );
+	}
+
+	/**
 	 * No context and no queried term: nothing resolves.
 	 */
 	public function test_nothing_resolves_on_a_post() {
@@ -412,6 +483,49 @@ class TermMetaBindingTest extends TestCase {
 		);
 
 		$this->assertSame( 501, $value );
+	}
+
+	/**
+	 * A URL with the ID under `{key}_id` resolves from either key spelling,
+	 * keeping the spelling CMB2 stored (`page-image` + `page-image_id`).
+	 */
+	public function test_cmb2_url_with_id_fallback_either_spelling() {
+		$this->source->meta[22] = array(
+			'page-image'    => array( 'https://example.test/old.jpg' ),
+			'page-image_id' => array( '502' ),
+		);
+
+		foreach ( array( 'page_image', 'page-image' ) as $key ) {
+			$block = $this->block( 'core/image', array( 'termId' => 22 ) );
+			$this->assertSame( 502, $this->source->get_value( array( 'key' => $key ), $block, 'id' ), $key );
+			$this->assertSame( 'https://example.test/502-full.jpg', $this->source->get_value( array( 'key' => $key ), $block, 'url' ), $key );
+			$this->assertSame( 'Family on a game drive', $this->source->get_value( array( 'key' => $key ), $block, 'alt' ), $key );
+		}
+	}
+
+	/**
+	 * The real cache read skips the placeholder filter, on a cache hit and
+	 * on a miss that primes the cache.
+	 */
+	public function test_get_raw_reads_cache_not_placeholder_filter() {
+		$GLOBALS['to_test_meta_rows']['term'][33] = array(
+			'thumbnail' => array( '' ),
+			'tagline'   => array( 'Honeymoon' ),
+		);
+		unset( $GLOBALS['to_test_object_cache']['term_meta'][33] );
+
+		$source = new \lsx\blocks\Term_Meta();
+
+		$this->assertSame( 'lsx-placeholder', get_term_meta( 33, 'thumbnail', true ), 'Stub filter is active.' );
+
+		// Cache miss: primed through update_meta_cache().
+		$this->assertNull( $source->get_raw( 33, 'thumbnail' ) );
+		$this->assertSame( 'Honeymoon', $source->get_raw( 33, 'tagline' ) );
+
+		// Cache hit.
+		$this->assertArrayHasKey( 33, $GLOBALS['to_test_object_cache']['term_meta'] );
+		$this->assertNull( $source->get_raw( 33, 'thumbnail' ) );
+		$this->assertNull( $source->get_raw( 33, 'banner' ) );
 	}
 
 	/**
