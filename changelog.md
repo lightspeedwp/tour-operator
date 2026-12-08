@@ -4,6 +4,9 @@
 
 ### Added
 
+#### Block Bindings
+- **`lsx/term-meta` block bindings source** - binds any term meta key on any taxonomy to a paragraph, heading or image, using the term of a Terms Query item or the term archive being viewed - TSP-118
+
 #### WP-CLI
 - **`wp tour-operator normalise-relationships`** - converts relationship meta held across multiple rows into the single serialised array in bulk, for sites that would otherwise wait for every affected post to be re-saved. Supports `--dry-run` and `--key=<key>` - Issue [#1363](https://github.com/lightspeedwp/tour-operator/issues/1363)
 #### Structured Data (JSON-LD)
