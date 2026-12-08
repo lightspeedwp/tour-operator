@@ -1,0 +1,18 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"textdomain": "tour-operator",
+	"name": "lsx-tour-operator/term-featured-image",
+	"title": "Term Featured Image",
+	"category": "lsx-tour-operator",
+	"editorScript": "file:index.js",
+	"description": "Displays the featured image of a term, on its archive page or in a Terms Query.",
+	"icon": "format-image",
+	"keywords": [
+		"featured image",
+		"image",
+		"term",
+		"taxonomy",
+		"thumbnail"
+	]
+}
