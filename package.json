@@ -82,8 +82,16 @@
     "linkify-it": "^5.0.2",
     "adm-zip": "^0.6.1",
     "fast-uri": "^3.1.6",
-    "serialize-javascript": "^7.0.5",
+    "serialize-javascript": "^7.1.5",
     "markdownlint-cli": "^0.49.1",
+    "katex": "^0.19.1",
+    "smol-toml": "^1.9.1",
+    "brace-expansion@^2": "^2.1.8",
+    "glob@^10": "^14.0.8",
+    "js-yaml@^5": "^5.5.1",
+    "minimatch@^9": "^11.0.11",
+    "minimatch@^10": "^11.0.11",
+    "minimatch@^11": "^11.0.11",
     "sockjs": {
       "uuid": "^11.1.1"
     }
