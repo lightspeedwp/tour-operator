@@ -337,6 +337,20 @@ class Helpers {
 	}
 
 	/**
+	 * A post's title as plain text, for a schema `name`.
+	 *
+	 * `get_the_title()` returns the title as HTML: `&` becomes `&amp;` and
+	 * quotes and dashes become entities such as `&#8217;`. JSON-LD values are
+	 * plain text, so the entities are decoded and any tags removed.
+	 *
+	 * @param int|\WP_Post $post Post ID or object.
+	 * @return string Plain-text title.
+	 */
+	public static function post_title( $post ) {
+		return self::strip_to_text( get_the_title( $post ) );
+	}
+
+	/**
 	 * Split an HTML or plain-text field into a list of clean text items.
 	 *
 	 * Each list item, paragraph, line break or plain-text line becomes one

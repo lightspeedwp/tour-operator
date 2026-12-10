@@ -97,7 +97,7 @@ class Accommodation {
 		$data = array(
 			'@type'            => 'LodgingBusiness',
 			'@id'              => $this->canonical . '#/schema/accommodation/' . $this->post_id,
-			'name'             => get_the_title( $this->post_id ),
+			'name'             => Helpers::post_title( $this->post_id ),
 			'url'              => $this->canonical,
 			'mainEntityOfPage' => array( '@id' => $this->canonical ),
 		);
@@ -331,7 +331,7 @@ class Accommodation {
 			}
 		}
 
-		$places = array_map( 'get_the_title', $chain );
+		$places = array_map( array( Helpers::class, 'post_title' ), $chain );
 
 		/**
 		 * Filter the address built from an accommodation's destinations.
@@ -366,7 +366,7 @@ class Accommodation {
 			if ( $dest_id > 0 && get_post( $dest_id ) ) {
 				$places[] = array(
 					'@type' => 'TouristDestination',
-					'name'  => get_the_title( $dest_id ),
+					'name'  => Helpers::post_title( $dest_id ),
 					'url'   => get_permalink( $dest_id ),
 				);
 			}

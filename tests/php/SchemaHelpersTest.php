@@ -41,6 +41,20 @@ if (! function_exists('apply_filters')) {
 	}
 }
 
+if (! function_exists('get_the_title')) {
+	/**
+	 * Stub for get_the_title() – returns the title as WordPress formats it,
+	 * with `&` and a curly apostrophe encoded.
+	 *
+	 * @param int $post Post ID (unused).
+	 * @return string
+	 */
+	function get_the_title($post = 0)
+	{
+		return 'Luxury Samburu &amp; Mara <em>Flying</em> Safari &#8211; Kenya&#8217;s best';
+	}
+}
+
 // Load the helpers class.
 require_once dirname(dirname(dirname(__FILE__))) . '/includes/classes/schema/class-lsx-to-schema-helpers.php';
 
@@ -296,6 +310,14 @@ class SchemaHelpersTest extends TestCase
 	public function test_strip_to_text_plain()
 	{
 		$this->assertSame('Plain text', Helpers::strip_to_text('Plain text'));
+	}
+
+	/**
+	 * post_title() decodes the entities and removes the tags get_the_title() adds.
+	 */
+	public function test_post_title_is_plain_text()
+	{
+		$this->assertSame("Luxury Samburu & Mara Flying Safari \u{2013} Kenya\u{2019}s best", Helpers::post_title(1));
 	}
 
 	/**
