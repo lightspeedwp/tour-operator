@@ -137,14 +137,7 @@ class Destination {
 	 * @return string Plain-text description.
 	 */
 	protected function get_description() {
-		if ( ! is_object( $this->post ) ) {
-			return '';
-		}
-		if ( '' !== $this->post->post_excerpt ) {
-			return Helpers::strip_to_text( $this->post->post_excerpt );
-		}
-		$content = apply_filters( 'the_content', $this->post->post_content );
-		return Helpers::strip_to_text( $content );
+		return Helpers::post_description( $this->post );
 	}
 
 	/**

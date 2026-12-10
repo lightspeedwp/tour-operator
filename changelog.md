@@ -26,6 +26,7 @@
 
 #### Structured Data (JSON-LD)
 - **HTML entities in schema names** - the Trip, Accommodation and Destination pieces took names from `get_the_title()`, which returns HTML, so a title such as "Samburu & Mara" was output as `Samburu &amp; Mara`. Names now come from `Helpers::post_title()`, which decodes entities and removes tags
+- **Schema descriptions use the SEO description** - the Trip, Accommodation and Destination pieces used the excerpt, or else the start of the post content, where a heading ran into the next paragraph ("Where the Kalahari meets the water The Okavango Delta…"). The new `Helpers::post_description()` uses the SEO description saved for the post (Yoast SEO, or SEO Engine when Yoast is not active), then the excerpt, then the content with each heading ended as a sentence. The result can be changed with the new `lsx_to_schema_description` filter
 
 #### Breadcrumbs
 - **`Undefined property: lsx\legacy\Frontend::$breadcrumb_props_initialized` warning** - `init_breadcrumb_properties()` read a flag that was never declared on the class, so every page that built Yoast breadcrumbs logged a PHP warning (and a deprecation for the dynamic property on PHP 8.2+). The flag is now declared as `private bool $breadcrumb_props_initialized = false`
