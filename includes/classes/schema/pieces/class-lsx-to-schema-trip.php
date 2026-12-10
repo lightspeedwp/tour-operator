@@ -92,7 +92,7 @@ class Trip {
 		$data = array(
 			'@type'            => 'TouristTrip',
 			'@id'              => $this->canonical . '#/schema/trip/' . $this->post_id,
-			'name'             => get_the_title( $this->post_id ),
+			'name'             => Helpers::post_title( $this->post_id ),
 			'url'              => $this->canonical,
 			'mainEntityOfPage' => array( '@id' => $this->canonical ),
 		);
@@ -203,7 +203,7 @@ class Trip {
 		if ( $departs_from_id > 0 && get_post( $departs_from_id ) ) {
 			$data['tripOrigin'] = array(
 				'@type' => 'Place',
-				'name'  => get_the_title( $departs_from_id ),
+				'name'  => Helpers::post_title( $departs_from_id ),
 				'url'   => get_permalink( $departs_from_id ),
 			);
 		}
@@ -213,7 +213,7 @@ class Trip {
 			$data = $this->append_property_value(
 				$data,
 				'Ends in',
-				get_the_title( $ends_in_id )
+				Helpers::post_title( $ends_in_id )
 			);
 		}
 
@@ -314,7 +314,7 @@ class Trip {
 				if ( $accom_id > 0 && get_post( $accom_id ) ) {
 					$stops[] = array(
 						'@type' => 'LodgingBusiness',
-						'name'  => get_the_title( $accom_id ),
+						'name'  => Helpers::post_title( $accom_id ),
 						'url'   => get_permalink( $accom_id ),
 					);
 				}
@@ -329,7 +329,7 @@ class Trip {
 				if ( $dest_id > 0 && get_post( $dest_id ) ) {
 					$stops[] = array(
 						'@type' => 'TouristDestination',
-						'name'  => get_the_title( $dest_id ),
+						'name'  => Helpers::post_title( $dest_id ),
 						'url'   => get_permalink( $dest_id ),
 					);
 				}

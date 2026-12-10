@@ -89,7 +89,7 @@ class Destination {
 		$data = array(
 			'@type'            => 'TouristDestination',
 			'@id'              => $this->canonical . '#/schema/destination/' . $this->post_id,
-			'name'             => get_the_title( $this->post_id ),
+			'name'             => Helpers::post_title( $this->post_id ),
 			'url'              => $this->canonical,
 			'mainEntityOfPage' => array( '@id' => $this->canonical ),
 		);
@@ -220,7 +220,7 @@ class Destination {
 
 		$data['containedInPlace'] = array(
 			'@type' => 'TouristDestination',
-			'name'  => get_the_title( $parent_id ),
+			'name'  => Helpers::post_title( $parent_id ),
 			'url'   => get_permalink( $parent_id ),
 		);
 
@@ -259,7 +259,7 @@ class Destination {
 			$child_id = (int) $child_id;
 			$places[] = array(
 				'@type' => 'TouristDestination',
-				'name'  => get_the_title( $child_id ),
+				'name'  => Helpers::post_title( $child_id ),
 				'url'   => get_permalink( $child_id ),
 			);
 		}
