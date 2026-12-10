@@ -351,6 +351,88 @@ class Helpers {
 	}
 
 	/**
+	 * A post's description as plain text, for a schema `description`.
+	 *
+	 * Uses, in order, the first that is not empty:
+	 * 1. the SEO description written for the post (Yoast SEO, or SEO Engine when Yoast is not active);
+	 * 2. the excerpt;
+	 * 3. the post content, with each heading ended as a sentence so it does not run into the next paragraph.
+	 *
+	 * @param \WP_Post $post Post object.
+	 * @return string Plain-text description.
+	 */
+	public static function post_description( $post ) {
+		if ( ! is_object( $post ) ) {
+			return '';
+		}
+		$description = self::seo_description( $post );
+		if ( '' === $description && '' !== (string) $post->post_excerpt ) {
+			$description = self::strip_to_text( $post->post_excerpt );
+		}
+		if ( '' === $description ) {
+			$description = self::content_to_text( apply_filters( 'the_content', (string) $post->post_content ) );
+		}
+
+		/**
+		 * Filter the description Tour Operator gives a tour, accommodation or destination in its schema.
+		 *
+		 * @param string   $description Plain-text description.
+		 * @param \WP_Post $post        The post.
+		 */
+		return (string) apply_filters( 'lsx_to_schema_description', $description, $post );
+	}
+
+	/**
+	 * The SEO description saved for a post by the active SEO plugin, as plain text.
+	 *
+	 * Yoast SEO's `_yoast_wpseo_metadesc` (with its %%variables%% replaced) when Yoast is active,
+	 * otherwise SEO Engine's `_kiss_seo_excerpt` when SEO Engine is active. Empty when neither has one.
+	 *
+	 * @param \WP_Post $post Post object.
+	 * @return string Plain-text description, or ''.
+	 */
+	public static function seo_description( $post ) {
+		if ( ! is_object( $post ) || empty( $post->ID ) || ! function_exists( 'get_post_meta' ) ) {
+			return '';
+		}
+		$text = '';
+		if ( defined( 'WPSEO_VERSION' ) ) {
+			$text = (string) get_post_meta( $post->ID, '_yoast_wpseo_metadesc', true );
+			if ( '' !== $text && function_exists( 'wpseo_replace_vars' ) ) {
+				$text = (string) wpseo_replace_vars( $text, $post );
+			}
+		} elseif ( defined( 'MWSEO_VERSION' ) ) {
+			$text = (string) get_post_meta( $post->ID, '_kiss_seo_excerpt', true );
+		}
+		return self::strip_to_text( $text );
+	}
+
+	/**
+	 * Post content as plain text, with each heading ended as a sentence.
+	 *
+	 * "<h2>Where the Kalahari meets the water</h2><p>The Okavango…" becomes
+	 * "Where the Kalahari meets the water. The Okavango…" rather than running
+	 * the heading into the paragraph. A heading that already ends in . ! ? or : is left as it is.
+	 *
+	 * @param string $html Post content HTML.
+	 * @return string Plain-text content.
+	 */
+	public static function content_to_text( $html ) {
+		$html = preg_replace_callback(
+			'#<(h[1-6])\b[^>]*>(.*?)</\1>#is',
+			function ( $m ) {
+				$heading = self::strip_to_text( $m[2] );
+				if ( '' === $heading ) {
+					return ' ';
+				}
+				return ' ' . ( preg_match( '/[.!?:]$/u', $heading ) ? $heading : $heading . '.' ) . ' ';
+			},
+			(string) $html
+		);
+		return self::strip_to_text( $html );
+	}
+
+	/**
 	 * Split an HTML or plain-text field into a list of clean text items.
 	 *
 	 * Each list item, paragraph, line break or plain-text line becomes one

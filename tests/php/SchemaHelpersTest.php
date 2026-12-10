@@ -55,6 +55,35 @@ if (! function_exists('get_the_title')) {
 	}
 }
 
+if (! function_exists('get_post_meta')) {
+	/**
+	 * Stub for get_post_meta() – reads $GLOBALS['lsx_to_test_meta'][ $post_id ][ $key ].
+	 *
+	 * @param int    $post_id Post ID.
+	 * @param string $key     Meta key.
+	 * @param bool   $single  Unused in stub.
+	 * @return mixed
+	 */
+	function get_post_meta($post_id, $key = '', $single = false)
+	{
+		return $GLOBALS['lsx_to_test_meta'][ $post_id ][ $key ] ?? '';
+	}
+}
+
+if (! function_exists('wpseo_replace_vars')) {
+	/**
+	 * Stub for Yoast's wpseo_replace_vars() – replaces %%sitename%% only.
+	 *
+	 * @param string $text Text with variables.
+	 * @param mixed  $args Unused in stub.
+	 * @return string
+	 */
+	function wpseo_replace_vars($text, $args)
+	{
+		return str_replace('%%sitename%%', 'The Safari Partners', $text);
+	}
+}
+
 // Load the helpers class.
 require_once dirname(dirname(dirname(__FILE__))) . '/includes/classes/schema/class-lsx-to-schema-helpers.php';
 
@@ -434,5 +463,111 @@ class SchemaHelpersTest extends TestCase
 	public function test_postal_address_empty()
 	{
 		$this->assertSame(array(), Helpers::postal_address_from_places(array()));
+	}
+
+	// -------------------------------------------------------------------------
+	// post_description / seo_description / content_to_text
+	// -------------------------------------------------------------------------
+
+	/**
+	 * Build a minimal post object for the description helpers.
+	 *
+	 * @param string $excerpt Excerpt.
+	 * @param string $content Content.
+	 * @param int    $id      Post ID.
+	 * @return object
+	 */
+	private function make_post($excerpt, $content, $id = 10)
+	{
+		return (object) array('ID' => $id, 'post_excerpt' => $excerpt, 'post_content' => $content);
+	}
+
+	/**
+	 * A heading in the content is ended as a sentence instead of running into the paragraph.
+	 */
+	public function test_content_to_text_ends_headings()
+	{
+		$this->assertSame(
+			'Where the Kalahari meets the water. The Okavango Delta is the reason most people come.',
+			Helpers::content_to_text('<h2>Where the Kalahari meets the water</h2><p>The Okavango Delta is the reason most people come.</p>')
+		);
+	}
+
+	/**
+	 * A heading that already ends in punctuation gets no extra full stop; an empty heading disappears.
+	 */
+	public function test_content_to_text_keeps_heading_punctuation()
+	{
+		$this->assertSame(
+			'Why go? Rhino & elephant.',
+			Helpers::content_to_text('<h3 class="x">Why go?</h3><h2></h2><p>Rhino &amp; elephant.</p>')
+		);
+	}
+
+	/**
+	 * Without an SEO plugin, the excerpt is used before the content.
+	 */
+	public function test_post_description_prefers_excerpt()
+	{
+		$post = $this->make_post('Short &amp; sweet.', '<h2>Heading</h2><p>Body.</p>');
+		$this->assertSame('Short & sweet.', Helpers::post_description($post));
+	}
+
+	/**
+	 * Without an SEO plugin or excerpt, the content is used with headings ended as sentences.
+	 */
+	public function test_post_description_falls_back_to_content()
+	{
+		$post = $this->make_post('', '<h2>Heading</h2><p>Body.</p>');
+		$this->assertSame('Heading. Body.', Helpers::post_description($post));
+	}
+
+	/**
+	 * Not a post: empty description.
+	 */
+	public function test_post_description_not_object()
+	{
+		$this->assertSame('', Helpers::post_description(null));
+	}
+
+	/**
+	 * With Yoast active, its saved description wins over the excerpt, with variables replaced.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_post_description_uses_yoast_description()
+	{
+		define('WPSEO_VERSION', '29.0');
+		$GLOBALS['lsx_to_test_meta'][10]['_yoast_wpseo_metadesc'] = 'Plan an Okavango Delta safari with %%sitename%%.';
+		$post = $this->make_post('The excerpt.', '<p>Body.</p>');
+		$this->assertSame('Plan an Okavango Delta safari with The Safari Partners.', Helpers::post_description($post));
+	}
+
+	/**
+	 * With Yoast active but no Yoast description, the excerpt is used.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_post_description_yoast_empty_uses_excerpt()
+	{
+		define('WPSEO_VERSION', '29.0');
+		$post = $this->make_post('The excerpt.', '<p>Body.</p>', 11);
+		$this->assertSame('The excerpt.', Helpers::post_description($post));
+	}
+
+	/**
+	 * With SEO Engine active (and no Yoast), its saved description is used.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_post_description_uses_seo_engine_description()
+	{
+		define('MWSEO_VERSION', '1.0.7');
+		$GLOBALS['lsx_to_test_meta'][12]['_kiss_seo_excerpt'] = 'Kenya &amp; Tanzania, compared.';
+		$post = $this->make_post('The excerpt.', '<p>Body.</p>', 12);
+		$this->assertSame('Kenya & Tanzania, compared.', Helpers::post_description($post));
 	}
 }
