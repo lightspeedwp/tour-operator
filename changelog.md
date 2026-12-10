@@ -29,6 +29,7 @@
 - **Schema descriptions use the SEO description** - the Trip, Accommodation and Destination pieces used the excerpt, or else the start of the post content, where a heading ran into the next paragraph ("Where the Kalahari meets the water The Okavango Delta…"). The new `Helpers::post_description()` uses the SEO description saved for the post (Yoast SEO, or SEO Engine when Yoast is not active), then the excerpt, then the content with each heading ended as a sentence. The result can be changed with the new `lsx_to_schema_description` filter
 
 #### Breadcrumbs
+- **Destination breadcrumbs failed Google's Rich Results Test** - a destination's trail had a "Destinations" step with no link when the destination post type has no archive, and Google rejects a BreadcrumbList when any step before the last has no link. The continent step linked to a query-string address (`/?taxonomy=continent&term=africa`) because the continent taxonomy has no public archive. Steps without a link are now left out of the destination, accommodation, tour and archive trails, and the continent step is added only when the taxonomy is publicly viewable (new `lsx\legacy\Breadcrumb_Links` helper)
 - **`Undefined property: lsx\legacy\Frontend::$breadcrumb_props_initialized` warning** - `init_breadcrumb_properties()` read a flag that was never declared on the class, so every page that built Yoast breadcrumbs logged a PHP warning (and a deprecation for the dynamic property on PHP 8.2+). The flag is now declared as `private bool $breadcrumb_props_initialized = false`
 
 #### Modals
