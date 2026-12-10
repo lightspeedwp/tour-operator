@@ -225,24 +225,36 @@ class Frontend extends Tour_Operator
 		// Initialize breadcrumb properties when needed
 		$this->init_breadcrumb_properties();
 
+		$built = false;
+
 		if ( is_tax( [ 'continent', 'accommodation-brand', 'travel-style', 'accommodation-type' ] ) ) {
 			$crumbs = $this->taxonomy_breadcrumb_links($crumbs);
+			$built  = true;
 		}
 
 		// Post type archives
 		if ( is_post_type_archive( [ 'destination', 'accommodation', 'tour' ] ) ) {
 			$crumbs = $this->archive_breadcrumbs_links( $crumbs, get_post_type());
+			$built  = true;
 		}
 
 		// Single Items
 		if (is_singular('destination')) {
 			$crumbs = $this->destination_breadcrumb_links($crumbs);
+			$built  = true;
 		}
 		if (is_singular('accommodation')) {
 			$crumbs = $this->accommodation_breadcrumb_links($crumbs);
+			$built  = true;
 		}
 		if (is_singular('tour')) {
 			$crumbs = $this->tour_breadcrumb_links($crumbs);
+			$built  = true;
+		}
+
+		// A step without a link (a post type with no archive) makes Google reject the BreadcrumbList schema.
+		if ( $built ) {
+			$crumbs = Breadcrumb_Links::remove_unlinked( $crumbs );
 		}
 
 		$crumbs = apply_filters( 'lsx_to_breadcrumb_links', $crumbs, $this );
@@ -364,12 +376,11 @@ class Frontend extends Tour_Operator
 
 		if (! empty($continents) && is_array($continents)) {
 			foreach ($continents as $key => $continent) {
-				$continent_breadcrumb = array(
-					'text' => $continent->name,
-					'url'  => get_term_link($continent),
-				);
-
-				array_splice($new_crumbs, 2, 0, array($continent_breadcrumb));
+				// Skipped when the continent taxonomy has no public archive.
+				$continent_breadcrumb = Breadcrumb_Links::term_crumb( $continent );
+				if ( null !== $continent_breadcrumb ) {
+					array_splice( $new_crumbs, 2, 0, array( $continent_breadcrumb ) );
+				}
 				break;
 			}
 		}
