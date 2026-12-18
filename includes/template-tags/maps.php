@@ -65,7 +65,15 @@ if (! function_exists('lsx_to_map')) {
 	 */
 	function lsx_to_map($before = '', $after = '', $echo = true)
 	{
-		$location = get_transient(get_the_ID() . '_location');
+		$map_data = get_transient(get_the_ID() . '_location');
+
+		// lsx_to_has_map() stores the data nested as array( 'location' => ..., 'args' => ... ).
+		// Fall back to the flat format for anything still using it.
+		if (is_array($map_data) && isset($map_data['location']) && is_array($map_data['location'])) {
+			$location = $map_data['location'];
+		} else {
+			$location = $map_data;
+		}
 
 		if (false !== $location) {
 			$map          = '';
