@@ -26,7 +26,7 @@ jobs:
         if: env.SENTRY_AUTH_TOKEN == ''
         run: echo "::notice::SENTRY_GITHUB_ACTIONS is not set; skipping the Sentry release."
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         if: env.SENTRY_AUTH_TOKEN != ''
         with:
           # Full history so Sentry can link every commit since the last release.
@@ -45,7 +45,7 @@ jobs:
           # Must match lsx_to_sentry_release() in includes/sentry.php.
           echo "release=tour-operator@${version}+${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         if: env.SENTRY_AUTH_TOKEN != ''
         with:
           node-version-file: '.nvmrc'
@@ -79,7 +79,7 @@ jobs:
 
       - name: Create the Sentry release
         if: env.SENTRY_AUTH_TOKEN != ''
-        uses: getsentry/action-release@2e505a70ff06dac263413242aa3617fec90134e5 # v3.9.1
+        uses: getsentry/action-release@83a53cd388fe80bdcb17f99958e3639774b6df01 # v3.9.2
         env:
           SENTRY_ORG: lightspeedwp
         with:

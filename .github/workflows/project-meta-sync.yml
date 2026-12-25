@@ -34,11 +34,11 @@ jobs:
       github.event.pull_request.user.login != 'renovate[bot]'
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Create GitHub App installation token
         id: app-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
         with:
           client-id: ${{ secrets.LS_APP_ID }}
           private-key: ${{ secrets.LS_APP_PRIVATE_KEY }}
@@ -49,7 +49,7 @@ jobs:
 
       - name: Add item to project (new issues/PRs)
         id: addp
-        uses: actions/add-to-project@v2
+        uses: actions/add-to-project@f2c1f1fa649a891be84948ea89b5dfba1526ef05 # v2
         with:
           project-url: ${{ env.PROJECT_URL }}
           github-token: ${{ steps.app-token.outputs.token }}
@@ -95,7 +95,7 @@ jobs:
 
       - name: Update project fields
         if: steps.addp.outputs.itemId != ''
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           script: |
